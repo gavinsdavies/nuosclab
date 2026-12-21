@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nuosclab — Lightweight Web PoC</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23183a67'/><text x='16' y='21' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif'>ν</text></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-name">nuosclab</span>
+          <span class="brand-badge">JS PoC</span>
+        </div>
+
+        <div id="experiment-logo" class="experiment-logo"></div>
+
+        <section class="group">
+          <div class="group-title">Quick Stories</div>
+          <div id="stories" class="story-row"></div>
+        </section>
+
+        <details open class="group">
+          <summary>Beam &amp; Engine</summary>
+          <label>Experiment
+            <select id="experiment">
+              <option value="NOvA">NOvA</option>
+              <option value="DUNE">DUNE</option>
+              <option value="T2K">T2K</option>
+            </select>
+          </label>
+          <label>Engine
+            <select id="engine">
+              <option value="js_exact">js_exact (PMNS + NSI)</option>
+              <option value="nufast">nufast (std PMNS only)</option>
+            </select>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="antineutrino" /> Antineutrino mode (ν̄)
+          </label>
+        </details>
+
+        <details open class="group">
+          <summary>PMNS Parameters</summary>
+          <label>Mass ordering
+            <select id="ordering">
+              <option value="NO">Normal (NO)</option>
+              <option value="IO">Inverted (IO)</option>
+            </select>
+          </label>
+          <label>sin²θ₂₃ <span id="val-sin2_th23" class="val"></span>
+            <input type="range" id="sin2_th23" min="0.35" max="0.65" step="0.005" value="0.573" />
+          </label>
+          <label>|Δm²₃₂| (10⁻³ eV²) <span id="val-abs_dm32" class="val"></span>
+            <input type="range" id="abs_dm32" min="2.0" max="2.8" step="0.01" value="2.44" />
+          </label>
+          <label>δ_CP (rad) <span id="val-delta_cp" class="val"></span>
+            <input type="range" id="delta_cp" min="-3.1416" max="3.1416" step="0.02" value="-1.601" />
+          </label>
+          <button type="button" id="reset-pmns" class="btn">Reset PMNS</button>
+        </details>
+
+        <details open class="group">
+          <summary>NSI Parameters</summary>
+          <label>|ε_eμ| <span id="val-eps_emu" class="val"></span>
+            <input type="range" id="eps_emu" min="0" max="0.3" step="0.005" value="0" />
+          </label>
+          <label>δ_eμ (rad) <span id="val-delta_emu" class="val"></span>
+            <input type="range" id="delta_emu" min="-3.1416" max="3.1416" step="0.05" value="0" />
+          </label>
+          <label>|ε_eτ| <span id="val-eps_etau" class="val"></span>
+            <input type="range" id="eps_etau" min="0" max="2.0" step="0.01" value="0" />
+          </label>
+          <label>δ_eτ (rad) <span id="val-delta_etau" class="val"></span>
+            <input type="range" id="delta_etau" min="-3.1416" max="3.1416" step="0.05" value="0" />
+          </label>
+          <label>|ε_μτ| <span id="val-eps_mutau" class="val"></span>
+            <input type="range" id="eps_mutau" min="0" max="0.3" step="0.005" value="0" />
+          </label>
+          <label>δ_μτ (rad) <span id="val-delta_mutau" class="val"></span>
+            <input type="range" id="delta_mutau" min="-3.1416" max="3.1416" step="0.05" value="0" />
+          </label>
+          <button type="button" id="reset-nsi" class="btn">Reset NSI</button>
+        </details>
+
+        <details class="group">
+          <summary>Display &amp; Share</summary>
+          <label>Theme
+            <select id="theme">
+              <option value="light">Light</option>
+              <option value="dracula">Dracula</option>
+              <option value="paper">Paper</option>
+              <option value="high_contrast">High contrast</option>
+            </select>
+          </label>
+          <label>Points <span id="val-n_points" class="val"></span>
+            <input type="range" id="n_points" min="60" max="600" step="30" value="240" />
+          </label>
+          <div class="btn-row">
+            <button type="button" id="export-csv" class="btn btn-primary">Export CSV</button>
+            <button type="button" id="copy-link" class="btn">Copy Link</button>
+          </div>
+        </details>
+      </aside>
+
+      <main class="main">
+        <header class="status-bar">
+          <div id="status-text"></div>
+          <div id="perf-badge" class="perf-badge"></div>
+        </header>
+
+        <section id="metrics" class="metrics-row"></section>
+
+        <nav class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="summary">Summary</button>
+          <button type="button" class="tab" data-tab="compare">Compare</button>
+          <button type="button" class="tab" data-tab="biprob">Bi-probability</button>
+          <button type="button" class="tab" data-tab="etau">ε_eτ Map</button>
+          <button type="button" class="tab" data-tab="grid">3×3 Grid</button>
+        </nav>
+
+        <section id="tab-summary" class="tab-panel active">
+          <div class="two-col">
+            <canvas id="canvas-app" class="plot" height="300"></canvas>
+            <canvas id="canvas-disapp" class="plot" height="300"></canvas>
+          </div>
+          <canvas id="canvas-residual" class="plot" height="210"></canvas>
+        </section>
+
+        <section id="tab-compare" class="tab-panel">
+          <canvas id="canvas-compare" class="plot" height="420"></canvas>
+        </section>
+
+        <section id="tab-biprob" class="tab-panel">
+          <p class="tab-note">
+            Bi-probability ellipse at the experiment flux peak (sweeping δ_CP from −π to π).
+            Solid curves show standard PMNS (NO and IO); when NSI is nonzero, the dashed curve shows the NSI-shifted ellipse.
+          </p>
+          <canvas id="canvas-biprob" class="plot" height="420"></canvas>
+        </section>
+
+        <section id="tab-etau" class="tab-panel">
+          <p class="tab-note">
+            NSI ε_eτ degeneracy for P(νμ → νe) at fixed sidebar PMNS parameters (arXiv:2403.07266).
+            <strong>Click anywhere on the top heatmap</strong> to jump the bottom plot's NSI δ_CP slider to the best-matching value there.
+          </p>
+          <div class="controls-strip">
+            <label>E (GeV) <span id="val-etau-energy" class="val"></span>
+              <input type="range" id="etau-energy" min="0.3" max="5.0" step="0.05" value="1.9" />
+            </label>
+            <label>Tolerance (%) <span id="val-etau-tol" class="val"></span>
+              <input type="range" id="etau-tol" min="1" max="30" step="1" value="10" />
+            </label>
+            <label>Average
+              <select id="etau-average">
+                <option value="off">Off</option>
+                <option value="rate">Rate</option>
+                <option value="spectrum">Spectrum</option>
+              </select>
+            </label>
+            <label>σ (GeV) <span id="val-etau-sigma" class="val"></span>
+              <input type="range" id="etau-sigma" min="0.05" max="1.2" step="0.05" value="0.38" />
+            </label>
+            <label>Grid
+              <select id="etau-res">
+                <option value="coarse">Fast</option>
+                <option value="fine">High-res</option>
+              </select>
+            </label>
+            <button type="button" id="etau-nova" class="btn btn-primary">NOvA SO Point</button>
+          </div>
+          <canvas id="canvas-etau-profile" class="plot" height="330"></canvas>
+          <div class="controls-strip single">
+            <label>Fixed NSI δ_CP (rad) <span id="val-etau-dcp" class="val"></span>
+              <input type="range" id="etau-dcp" min="-3.1416" max="3.1416" step="0.02" value="0" />
+            </label>
+            <span id="etau-click-info" class="tab-note"></span>
+          </div>
+          <canvas id="canvas-etau-curves" class="plot" height="310"></canvas>
+        </section>
+
+        <section id="tab-grid" class="tab-panel">
+          <div id="grid-wrap" class="grid-3x3"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
