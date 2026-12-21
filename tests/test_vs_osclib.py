@@ -5,10 +5,12 @@ stdout to tests/test_vs_osclib.csv, then commit.  This test skips gracefully
 if the CSV is absent.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
-from pathlib import Path
-from nuosclab import PMNSParams, NSIParams, oscillation_probabilities, NOVA
+
+from nuosclab import NOVA, NSIParams, PMNSParams, oscillation_probabilities
 
 CSV = Path(__file__).parent / "test_vs_osclib.csv"
 

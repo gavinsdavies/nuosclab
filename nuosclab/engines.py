@@ -182,8 +182,8 @@ class NuprobeEngine:
         antineutrino: bool = False,
     ) -> np.ndarray:
         try:
-            from nuprobe.inputs import NuSystem, create_U_PMNS
             import nuprobe.probability as nuprobe_probability
+            from nuprobe.inputs import NuSystem, create_U_PMNS
         except ImportError as exc:
             raise RuntimeError(
                 "The nuprobe engine requires the optional nuprobe package. "

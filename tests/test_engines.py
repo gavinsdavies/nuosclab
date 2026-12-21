@@ -6,9 +6,9 @@ import pytest
 from nuosclab import (
     ENGINE_REGISTRY,
     NSIParams,
-    PMNSParams,
-    NuprobeEngine,
     NumpyReferenceEngine,
+    NuprobeEngine,
+    PMNSParams,
     get_engine,
     oscillation_probabilities,
 )

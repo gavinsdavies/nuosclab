@@ -1,12 +1,62 @@
 # Changelog
 
-## Unreleased
+## v1.1.0 (unreleased)
 
+### Added
+
+- Built-in theme registry (`nuosclab.themes`) with four accessible themes:
+  `light`, `dracula`, `paper`, and `high_contrast`. Both standalone Bokeh
+  renderers and the Panel app support theme switching.
+- NSI `ε_eτ` degeneracy maps (`nuosclab.degeneracy`) folded in from
+  `feature/nsi-etau-degeneracy`: fast closed-form 3×3 eigenvalues + Sylvester
+  propagator, fixed-`δ_CP^NSI` zero contours, `δ_CP^NSI`-profiled mismatch
+  heat map (reproducing the NOvA-style island from arXiv:2403.07266),
+  Gaussian energy averaging (`rate` and `spectrum`), theme-aware Bokeh
+  renderers, and a **lazy-loaded** **NSI e-tau degeneracy** tab in the Panel
+  app (zero cold-load cost on GitHub Pages).
+- Full parameter controls in the Panel app: mass ordering toggle (NO/IO),
+  `sin^2(theta_23)`, `|dm^2_32|`, `delta e-tau`, `delta mu-tau`, plus
+  **Reset PMNS** and **Reset NSI** buttons inside collapsible accordion groups.
+- Interactive Bokeh hover tooltips across Summary, Residuals, 3x3 grid, and
+  Compare views.
+- Live physics readout strip in the Panel app (max appearance, min
+  disappearance, and values/residuals at the experiment flux peak).
+- Client-side **Export CSV** download button in the Panel app (works both
+  locally and in the Pyodide web app).
+- `nuosclab.__version__` exposed from package metadata, checked for
+  consistency against `pyproject.toml` and `CITATION.cff` in tests.
+- `tools/validation_report.py` script to generate Markdown cross-engine
+  validation summary tables (`numpy_ref` vs `nufast`, plus optional `nuprobe`
+  and local OscLib CSV).
 - Publish the Panel app as a static, in-browser (Pyodide) web app on GitHub
   Pages, built and deployed by a new `Pages` workflow
   (`tools/build_pages.sh`).
+
+### Fixed
+
+- Update the dotted `E_peak` reference line when switching experiments in the
+  Panel app (previously stuck at NOvA's 1.9 GeV).
+- Replace fragile magic `line_width` matching when updating live curve colors
+  with explicit renderer references.
+- Use the union of all experiment energy ranges on the **Compare** tab when
+  comparison mode is enabled so NOvA and DUNE are not clipped under T2K's
+  range, and show per-experiment `E_peak` markers.
+- Auto-scale the residual plot `y_range` when residuals exceed ±0.25 instead
+  of clipping them.
+- Guard `oscillation_probabilities` against non-positive energies or negative
+  baselines with explicit `ValueError` messages.
+- Fix the stale header comment in `tools/osclib_oracle.cc` to match the
+  local-only oracle CSV convention.
+
+### Changed
+
 - Drop the unused `scipy` runtime dependency (nothing imports it), which
   also shortens the web app's first load.
+- Reorganize the Panel sidebar into collapsible sections instead of a fixed
+  720 px height container.
+- Tighten Ruff lint rules (`I`, `UP`, `B`), configure pytest defaults, and
+  harden CI with least-privilege permissions, concurrency cancellation, wheel
+  build smoke tests, and Pages script/pin consistency checks.
 
 ## v1.0.0 - 2026-08-13
 

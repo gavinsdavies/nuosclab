@@ -14,12 +14,13 @@ from nuosclab.presets import PRESETS
 AGREEMENT_ATOL = 5e-5
 
 
+@pytest.mark.parametrize("ordering_sign", [1.0, -1.0])
 @pytest.mark.parametrize("antineutrino", [False, True])
 @pytest.mark.parametrize("experiment", list(PRESETS))
-def test_nufast_agrees_with_numpy_ref(experiment, antineutrino):
+def test_nufast_agrees_with_numpy_ref(experiment, antineutrino, ordering_sign):
     preset = PRESETS[experiment]
     energy_gev = np.linspace(*preset.E_range, 200)
-    pmns = PMNSParams()
+    pmns = PMNSParams(dm31=ordering_sign * abs(PMNSParams().dm31))
     nsi = NSIParams()
     engine = get_engine("nufast")
 
@@ -31,6 +32,17 @@ def test_nufast_agrees_with_numpy_ref(experiment, antineutrino):
     )
 
     assert got.shape == ref.shape == (200, 3, 3)
+    assert np.allclose(got, ref, atol=AGREEMENT_ATOL)
+
+
+def test_nufast_agrees_in_vacuum():
+    energy_gev = np.linspace(0.3, 5.0, 200)
+    pmns = PMNSParams()
+    engine = get_engine("nufast")
+
+    got = engine.probabilities(energy_gev, 810.0, 0.0, pmns, NSIParams())
+    ref = oscillation_probabilities(energy_gev, 810.0, 0.0, pmns, NSIParams())
+
     assert np.allclose(got, ref, atol=AGREEMENT_ATOL)
 
 

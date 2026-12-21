@@ -87,10 +87,15 @@ panel serve tools/panel_app.py --show
 </details>
 
 The app provides live controls for experiment, engine, antineutrino mode,
-δ_CP, representative NSI magnitudes and phase, energy-grid resolution,
-experiment comparison, 3x3 channel inspection, and selected-experiment logo
-inspired badges with experiment-matched base colors. Use the save icon in each
-Bokeh plot toolbar to export that plot as a PNG.
+mass ordering (NO/IO), `sin²θ₂₃`, `|Δm²₃₂|`, `δ_CP`, all three off-diagonal
+NSI magnitudes and phases, Reset PMNS/NSI buttons, energy-grid resolution,
+built-in themes (`light`, `dracula`, `paper`, `high_contrast`), live readout
+metrics at the flux peak, hover tooltips, experiment comparison, 3x3 channel
+inspection, a lazy-loaded **NSI e-tau degeneracy** tab (profiled and
+fixed-`δ_CP^NSI` maps with NOvA SO preset and Gaussian energy averaging), and
+selected-experiment logo-inspired badges. Use **Export CSV** to download the
+current curves, or the save icon in each Bokeh plot toolbar to export a plot
+as a PNG.
 
 ## Web app (GitHub Pages)
 
@@ -262,8 +267,17 @@ Then generate and test the oracle CSV:
 pytest tests/test_vs_osclib.py -q
 ```
 
-Keep `tests/test_vs_osclib.csv` local. The test skips when the CSV is absent
-and asserts agreement to <10⁻⁴ when a locally generated oracle file exists.
+`tests/test_vs_osclib.csv` is local-only. The test skips when the CSV is
+absent and asserts agreement to <10⁻⁴ when a locally generated oracle file
+exists.
+
+To emit a Markdown summary matrix across `numpy_ref` vs `nufast` (NO/IO,
+ν/ν̄, and vacuum), plus optional `nuprobe` and OscLib CSV checks when
+available locally:
+
+```bash
+python tools/validation_report.py
+```
 
 ## License
 
@@ -281,10 +295,12 @@ is archived on Zenodo: [10.5281/zenodo.21919616](https://doi.org/10.5281/zenodo.
 
 ## Roadmap
 
-- **Web frontend** — a browser UI built on the existing frontend-neutral
-  `compute_curves()` API, so the same computation layer serves notebooks,
-  the Panel app, and a future web app without duplicating physics code.
+- **Web frontend** — shipped as a static Pyodide/Panel app on GitHub Pages
+  (<https://gavinsdavies.github.io/nuosclab/>); future lighter frontends can
+  build on the same `compute_curves()` API without duplicating physics code.
   ([#31](https://github.com/gavinsdavies/nuosclab/issues/31))
+- **Built-in themes** — shipped in v1.1.0 (`light`, `dracula`, `paper`,
+  `high_contrast`) via `nuosclab.themes`.
 - **Broader OscLib validation coverage** — move from selected validation
   points (`tools/osclib_oracle.cc`) to systematic agreement checks across
   the full PMNS + NSI parameter space, including antineutrino and

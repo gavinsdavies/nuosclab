@@ -2,7 +2,8 @@
 
 import numpy as np
 import pytest
-from nuosclab import PMNSParams, NSIParams, oscillation_probabilities, NOVA, DUNE, T2K
+
+from nuosclab import DUNE, NOVA, T2K, NSIParams, PMNSParams, oscillation_probabilities
 
 _E = np.linspace(0.4, 5.0, 200)
 _DEFAULT_PMNS = PMNSParams()

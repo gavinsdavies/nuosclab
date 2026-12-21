@@ -8,8 +8,8 @@ from typing import Any
 import numpy as np
 
 from .engines import get_engine
-from .physics import PMNSParams, NSIParams
-from .presets import ExperimentPreset, PRESETS
+from .physics import NSIParams, PMNSParams
+from .presets import PRESETS, ExperimentPreset
 
 
 @dataclass(frozen=True)

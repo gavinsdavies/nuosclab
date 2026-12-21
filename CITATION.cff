@@ -10,8 +10,8 @@ abstract: >-
 authors:
   - family-names: Davies
     given-names: Gavin S.
-version: 1.0.0
-date-released: "2026-08-13"
+version: 1.1.0
+date-released: "2026-12-21"
 license: MIT
 repository-code: "https://github.com/gavinsdavies/nuosclab"
 identifiers:
