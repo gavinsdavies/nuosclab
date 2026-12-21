@@ -4,8 +4,9 @@
 
 Interactive PMNS + NSI neutrino oscillation probability viewer.
 
-**Try it in your browser:** <https://gavinsdavies.github.io/nuosclab/>
-(no install; the first load takes about 30 s while Python starts up).
+**Try it in your browser:**
+- **Fast JS/Canvas app:** <https://gavinsdavies.github.io/nuosclab/> (96 KB, instant load, no Pyodide)
+- **Python/Panel app (Pyodide):** <https://gavinsdavies.github.io/nuosclab/panel/> (first load takes ~25–30 s while Python starts up)
 
 Drag sliders to see how NSI (Non-Standard Interaction) parameters deform
 P(νμ→νe) and P(νμ→νμ) vs energy, relative to the standard PMNS curve.
@@ -99,14 +100,19 @@ as a PNG.
 
 ## Web app (GitHub Pages)
 
-The same Panel app runs fully in the browser at
-<https://gavinsdavies.github.io/nuosclab/>. It is built with
-`panel convert --to pyodide-worker`, so the physics runs in
-[Pyodide](https://pyodide.org) (Python compiled to WebAssembly) inside a web
-worker and there is no server. The `Pages` workflow rebuilds and deploys it on
-every push to `main`.
+GitHub Pages serves both browser frontends side by side, rebuilt and deployed
+by the `Pages` workflow on every push to `main`:
 
-To build and check it locally:
+- **Root (`/`):** <https://gavinsdavies.github.io/nuosclab/> — zero-build,
+  pure-JS/Canvas frontend (`web/`, 96 KB, instant load), cross-validated
+  against Python `nuosclab` in CI via `tools/verify_web_poc.py`.
+- **`/panel/`:** <https://gavinsdavies.github.io/nuosclab/panel/> — the full
+  Panel/Bokeh app running in [Pyodide](https://pyodide.org) via
+  `panel convert --to pyodide-worker`.
+
+Each UI links directly to the other in its header.
+
+To build and check both locally:
 
 ```bash
 pip install build "panel==1.8.10" "bokeh==3.9.0" ".[plot]"
@@ -114,9 +120,10 @@ tools/build_pages.sh _site
 python -m http.server -d _site
 ```
 
-Then open <http://localhost:8000>. Keep the `panel` and `bokeh` pins in step
-with `.github/workflows/pages.yml`: the page loads matching wheels from the
-HoloViz CDN.
+Then open <http://localhost:8000> (JS) or <http://localhost:8000/panel/>
+(Panel/Pyodide). Keep the `panel` and `bokeh` pins in step with
+`.github/workflows/pages.yml`: the `/panel/` page loads matching wheels from
+the HoloViz CDN.
 
 ## Bokeh preview (no server)
 

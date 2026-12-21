@@ -69,3 +69,8 @@ jobs:
           python -m build --wheel --outdir dist
           python -m pip install dist/nuosclab-*.whl
           python -c "import sys; sys.path.remove(''); import nuosclab; print(nuosclab.__file__, nuosclab.__version__)"
+
+      - name: Cross-validate JS web engine against Python
+        run: |
+          node --version
+          python tools/verify_web_poc.py
