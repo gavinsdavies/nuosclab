@@ -86,16 +86,33 @@ function transposeToXY(flat, nPhase, nEps) {
   return out;
 }
 
-function drawEtauProfile(canvas, pmap, tolerance, theme) {
-  const dpr = window.devicePixelRatio || 1;
-  const cssW = Math.max(300, canvas.clientWidth || 640);
-  const cssH = Number(canvas.getAttribute("height")) || 330;
-  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
+function prepareCanvas(canvas, fallbackHeight) {
+  // Never read canvas.getAttribute("height") after resizing: setting
+  // canvas.height mutates the HTML attribute to physical pixels (cssH * dpr),
+  // which would grow exponentially on every render on HiDPI displays.
+  if (!canvas.dataset.cssHeight) {
+    const raw = Number(canvas.getAttribute("height")) || fallbackHeight;
+    canvas.dataset.cssHeight = String(raw);
+  }
+  const cssH = Number(canvas.dataset.cssHeight);
+  const cssW = Math.max(240, Math.floor(canvas.clientWidth || canvas.parentElement?.clientWidth || 400));
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const targetW = Math.round(cssW * dpr);
+  const targetH = Math.round(cssH * dpr);
+
+  canvas.style.width = "100%";
+  canvas.style.height = `${cssH}px`;
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
   }
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, cssW, cssH };
+}
+
+function drawEtauProfile(canvas, pmap, tolerance, theme) {
+  const { ctx, cssW, cssH } = prepareCanvas(canvas, 330);
 
   const pad = { l: 54, r: 66, t: 30, b: 36 };
   const pw = cssW - pad.l - pad.r;
@@ -202,15 +219,7 @@ function drawEtauProfile(canvas, pmap, tolerance, theme) {
 }
 
 function drawEtauCurves(canvas, dmap, theme) {
-  const dpr = window.devicePixelRatio || 1;
-  const cssW = Math.max(300, canvas.clientWidth || 640);
-  const cssH = Number(canvas.getAttribute("height")) || 310;
-  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
-  }
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const { ctx, cssW, cssH } = prepareCanvas(canvas, 310);
 
   const pad = { l: 54, r: 66, t: 30, b: 36 };
   const pw = cssW - pad.l - pad.r;
@@ -422,15 +431,7 @@ function syncValueLabels() {
 }
 
 function drawLinePlot(canvas, cfg) {
-  const dpr = window.devicePixelRatio || 1;
-  const cssW = Math.max(240, canvas.clientWidth || 400);
-  const cssH = Number(canvas.getAttribute("height")) || 280;
-  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
-  }
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const { ctx, cssW, cssH } = prepareCanvas(canvas, 280);
 
   const { theme, title, xLabel, yLabel, xRange, yRange, series, vlines = [] } = cfg;
   const pad = { l: 54, r: 16, t: 30, b: 36 };
