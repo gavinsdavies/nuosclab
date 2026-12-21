@@ -15,3 +15,4 @@ tests/test_vs_osclib.csv
 bokeh-preview.html
 .DS_Store
 _site/
+uv.lock
