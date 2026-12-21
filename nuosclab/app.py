@@ -528,9 +528,15 @@ def build_panel_app() -> AppState:
 
     sidebar = pn.Column(
         pn.pane.HTML(
-            f"<div style='font-size:20px;font-weight:800;letter-spacing:0.01em;'>"
-            f"nuosclab <span style='font-size:12px;font-weight:500;opacity:0.7;'>"
-            f"v{__version__}</span></div>",
+            f"<div style='display:flex;align-items:baseline;gap:6px;'>"
+            f"<span style='font-size:20px;font-weight:800;letter-spacing:0.01em;'>"
+            f"nuosclab</span>"
+            f"<span style='font-size:12px;font-weight:500;opacity:0.7;'>"
+            f"v{__version__}</span>"
+            f"<a href='https://gavinsdavies.github.io/nuosclab/' target='_blank' "
+            f"rel='noopener' style='margin-left:auto;font-size:11px;font-weight:600;"
+            f"color:inherit;opacity:0.78;text-decoration:none;"
+            f"border-bottom:1px dotted currentColor;'>Fast JS →</a></div>",
             sizing_mode="stretch_width",
         ),
         logo,
