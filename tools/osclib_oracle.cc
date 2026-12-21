@@ -5,7 +5,7 @@
 //   g++ -std=c++17 -o osclib_oracle osclib_oracle.cc \
 //       $(pkg-config --cflags --libs osclib) $(root-config --cflags --libs)
 //
-// Redirect stdout to  ../tests/test_vs_osclib.csv  and commit it.
+// Redirect stdout to  ../tests/test_vs_osclib.csv  (kept local, gitignored).
 
 #include "OscLib/OscCalcPMNS_NSI.h"
 #include <cmath>

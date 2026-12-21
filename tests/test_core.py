@@ -99,6 +99,18 @@ def test_compute_curves_rejects_invalid_config():
         compute_curves(ExplorerConfig(engine="missing"))
 
 
+def test_oscillation_probabilities_rejects_invalid_inputs():
+    with pytest.raises(ValueError, match="strictly positive"):
+        oscillation_probabilities(
+            np.array([0.0, 1.0]), 810.0, 2.79, PMNSParams(), NSIParams()
+        )
+
+    with pytest.raises(ValueError, match="non-negative"):
+        oscillation_probabilities(
+            np.array([1.0, 2.0]), -10.0, 2.79, PMNSParams(), NSIParams()
+        )
+
+
 def test_curves_as_dict_is_json_friendly():
     curves = compute_curves(ExplorerConfig(n_points=4))
     payload = curves.as_dict()

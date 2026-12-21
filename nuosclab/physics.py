@@ -4,8 +4,9 @@ Units: L in km, E in GeV, masses in eV², densities in g/cm³.
 All constants from PDG 2024 via OscLib/Constants.h.
 """
 
-import numpy as np
 from dataclasses import dataclass
+
+import numpy as np
 
 # ── Physical constants (matching OscLib/Constants.h exactly) ─────────────────
 _GEV_TO_EV      = 1e9
@@ -166,8 +167,16 @@ def oscillation_probabilities(
         Flavor ordering: 0=e, 1=μ, 2=τ.
     """
     E_GeV = np.asarray(E_GeV, dtype=float)
+    if np.any(E_GeV <= 0.0) or not np.all(np.isfinite(E_GeV)):
+        raise ValueError("E_GeV values must be finite and strictly positive.")
+    if L_km < 0.0 or not np.isfinite(L_km):
+        raise ValueError("L_km must be finite and non-negative.")
     H = _build_hamiltonian(E_GeV, rho_gcc, pmns, nsi, antineutrino)  # (N,3,3)
+    return _propagate(H, L_km)
 
+
+def _propagate(H: np.ndarray, L_km: float) -> np.ndarray:
+    """Return |exp(-i H L)|² for a stack of Hamiltonians H[n,3,3] in eV."""
     # Diagonalise: eigenvalues (N,3) in eV, eigenvectors (N,3,3)
     eigvals, eigvecs = np.linalg.eigh(H)   # eigh guarantees real eigenvalues
 
