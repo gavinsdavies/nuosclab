@@ -593,8 +593,8 @@ export function computeBiprobability({
   const preset = PRESETS[experiment];
   const eArr = [preset.E_peak];
   const makeEllipse = (dm31Sign, nsiParams) => {
-    const absDm32 = Math.abs(pmns.dm31 - DEFAULT_PMNS.dm21);
-    const dm31 = dm31Sign * absDm32 + DEFAULT_PMNS.dm21;
+    const absDm32 = Math.abs(pmns.dm31 - pmns.dm21);
+    const dm31 = dm31Sign * absDm32 + pmns.dm21;
     const nu = new Float64Array(nSteps + 1);
     const nubar = new Float64Array(nSteps + 1);
     for (let i = 0; i <= nSteps; i++) {

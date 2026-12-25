@@ -19,7 +19,7 @@ implementation. This PoC mirrors its physics and themes:
 ## Run locally
 
 ```bash
-python -m http.server -d web
+python -m http.server -d web/classic
 ```
 
 Then open <http://localhost:8000>.

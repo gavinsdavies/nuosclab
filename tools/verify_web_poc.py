@@ -23,7 +23,7 @@ from nuosclab import (
 from nuosclab.presets import PRESETS
 
 ROOT = Path(__file__).resolve().parent.parent
-PHYSICS_JS = ROOT / "web" / "physics.js"
+PHYSICS_JS = ROOT / "web" / "classic" / "physics.js"
 
 _NODE_DRIVER = """
 import { oscillationProbabilities, nufastProbabilities } from %JS%;

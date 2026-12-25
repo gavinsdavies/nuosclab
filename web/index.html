@@ -1,193 +1,184 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>nuosclab — Lightweight Web PoC</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23183a67'/><text x='16' y='21' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif'>ν</text></svg>" />
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <div class="app-shell">
-      <aside class="sidebar">
-        <div class="brand">
-          <span class="brand-name">nuosclab</span>
-          <span class="brand-badge">JS</span>
-          <a class="alt-link" href="./panel/">Python/Panel →</a>
-        </div>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nuosclab explorer</title>
+<meta name="claude:search" content="An interactive neutrino oscillation laboratory. Tabs cover two flavors, three flavors, the formulas step by step, non-standard interactions, sterile neutrinos, published global fits and live self-checks. Explanations and controls adapt from high school to postdoc. Charts respond instantly in colorblind-safe colors for electron, muon and tau flavor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='11' fill='%230072B2'/%3E%3Crect y='11' width='32' height='10' fill='%23D55E00'/%3E%3Crect y='21' width='32' height='11' fill='%23009E73'/%3E%3C/svg%3E">
+<link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#start"><i class="e"></i><i class="mu"></i><i class="tau"></i><span>nuosclab</span></a>
+  <nav id="tabs" class="tabs" aria-label="Sections">
+    <a href="#start">Start</a><a href="#two-flavors">Two flavors</a><a href="#three-flavors">Three flavors</a><a href="#formulas">Formulas</a><a href="#nsi">New interactions</a><a href="#sterile">Sterile</a><a href="#measurements">Measurements</a><a href="#checks">Checks</a>
+  </nav>
+  <label class="level">Level
+    <select id="level"><option value="1">High school</option><option value="2">Undergraduate</option><option value="3">Graduate</option><option value="4">Postdoc</option></select>
+  </label>
+</header>
 
-        <div id="experiment-logo" class="experiment-logo"></div>
+<main>
+<!-- Start -->
+<section id="start" class="page">
+  <div class="intro">
+    <h1>A neutrino changes flavor as it flies</h1>
+    <p>Fermilab makes muon neutrinos and sends them through the Earth. Follow one: the bands show the chance of catching it as each flavor at every distance.</p>
+  </div>
+  <div class="river"><canvas id="river" role="img" aria-label="Chance of each neutrino flavor against distance"></canvas></div>
+  <div class="under">
+    <div class="ctl" id="river-ctl"></div>
+    <button id="fly" class="btn">Send a neutrino</button>
+    <p id="river-out" class="readout" aria-live="polite"></p>
+  </div>
+  <h2>Where do you want to start?</h2>
+  <div class="doors" id="doors"></div>
+  <h2>Questions to chase</h2>
+  <ul class="quests" id="quests"></ul>
+</section>
 
-        <section class="group">
-          <div class="group-title">Quick Stories</div>
-          <div id="stories" class="story-row"></div>
-        </section>
-
-        <details open class="group">
-          <summary>Beam &amp; Engine</summary>
-          <label>Experiment
-            <select id="experiment">
-              <option value="NOvA">NOvA</option>
-              <option value="DUNE">DUNE</option>
-              <option value="T2K">T2K</option>
-            </select>
-          </label>
-          <label>Engine
-            <select id="engine">
-              <option value="js_exact">js_exact (PMNS + NSI)</option>
-              <option value="nufast">nufast (std PMNS only)</option>
-            </select>
-          </label>
-          <label class="checkbox-row">
-            <input type="checkbox" id="antineutrino" /> Antineutrino mode (ν̄)
-          </label>
-        </details>
-
-        <details open class="group">
-          <summary>PMNS Parameters</summary>
-          <label>Mass ordering
-            <select id="ordering">
-              <option value="NO">Normal (NO)</option>
-              <option value="IO">Inverted (IO)</option>
-            </select>
-          </label>
-          <label>sin²θ₂₃ <span id="val-sin2_th23" class="val"></span>
-            <input type="range" id="sin2_th23" min="0.35" max="0.65" step="0.005" value="0.573" />
-          </label>
-          <label>|Δm²₃₂| (10⁻³ eV²) <span id="val-abs_dm32" class="val"></span>
-            <input type="range" id="abs_dm32" min="2.0" max="2.8" step="0.01" value="2.44" />
-          </label>
-          <label>δ_CP (rad) <span id="val-delta_cp" class="val"></span>
-            <input type="range" id="delta_cp" min="-3.1416" max="3.1416" step="0.02" value="-1.601" />
-          </label>
-          <button type="button" id="reset-pmns" class="btn">Reset PMNS</button>
-        </details>
-
-        <details open class="group">
-          <summary>NSI Parameters</summary>
-          <label>|ε_eμ| <span id="val-eps_emu" class="val"></span>
-            <input type="range" id="eps_emu" min="0" max="0.3" step="0.005" value="0" />
-          </label>
-          <label>δ_eμ (rad) <span id="val-delta_emu" class="val"></span>
-            <input type="range" id="delta_emu" min="-3.1416" max="3.1416" step="0.05" value="0" />
-          </label>
-          <label>|ε_eτ| <span id="val-eps_etau" class="val"></span>
-            <input type="range" id="eps_etau" min="0" max="2.0" step="0.01" value="0" />
-          </label>
-          <label>δ_eτ (rad) <span id="val-delta_etau" class="val"></span>
-            <input type="range" id="delta_etau" min="-3.1416" max="3.1416" step="0.05" value="0" />
-          </label>
-          <label>|ε_μτ| <span id="val-eps_mutau" class="val"></span>
-            <input type="range" id="eps_mutau" min="0" max="0.3" step="0.005" value="0" />
-          </label>
-          <label>δ_μτ (rad) <span id="val-delta_mutau" class="val"></span>
-            <input type="range" id="delta_mutau" min="-3.1416" max="3.1416" step="0.05" value="0" />
-          </label>
-          <button type="button" id="reset-nsi" class="btn">Reset NSI</button>
-        </details>
-
-        <details class="group">
-          <summary>Display &amp; Share</summary>
-          <label>Theme
-            <select id="theme">
-              <option value="light">Light</option>
-              <option value="dracula">Dracula</option>
-              <option value="paper">Paper</option>
-              <option value="high_contrast">High contrast</option>
-            </select>
-          </label>
-          <label>Points <span id="val-n_points" class="val"></span>
-            <input type="range" id="n_points" min="60" max="600" step="30" value="240" />
-          </label>
-          <div class="btn-row">
-            <button type="button" id="export-csv" class="btn btn-primary">Export CSV</button>
-            <button type="button" id="copy-link" class="btn">Copy Link</button>
-          </div>
-        </details>
-      </aside>
-
-      <main class="main">
-        <header class="status-bar">
-          <div id="status-text"></div>
-          <div id="perf-badge" class="perf-badge"></div>
-        </header>
-
-        <section id="metrics" class="metrics-row"></section>
-
-        <nav class="tabs" role="tablist">
-          <button type="button" class="tab active" data-tab="summary">Summary</button>
-          <button type="button" class="tab" data-tab="compare">Compare</button>
-          <button type="button" class="tab" data-tab="biprob">Bi-probability</button>
-          <button type="button" class="tab" data-tab="etau">ε_eτ Map</button>
-          <button type="button" class="tab" data-tab="grid">3×3 Grid</button>
-        </nav>
-
-        <section id="tab-summary" class="tab-panel active">
-          <div class="two-col">
-            <canvas id="canvas-app" class="plot" height="300"></canvas>
-            <canvas id="canvas-disapp" class="plot" height="300"></canvas>
-          </div>
-          <canvas id="canvas-residual" class="plot" height="210"></canvas>
-        </section>
-
-        <section id="tab-compare" class="tab-panel">
-          <canvas id="canvas-compare" class="plot" height="420"></canvas>
-        </section>
-
-        <section id="tab-biprob" class="tab-panel">
-          <p class="tab-note">
-            Bi-probability ellipse at the experiment flux peak (sweeping δ_CP from −π to π).
-            Solid curves show standard PMNS (NO and IO); when NSI is nonzero, the dashed curve shows the NSI-shifted ellipse.
-          </p>
-          <canvas id="canvas-biprob" class="plot" height="420"></canvas>
-        </section>
-
-        <section id="tab-etau" class="tab-panel">
-          <p class="tab-note">
-            NSI ε_eτ degeneracy for P(νμ → νe) at fixed sidebar PMNS parameters (arXiv:2403.07266).
-            <strong>Click anywhere on the top heatmap</strong> to jump the bottom plot's NSI δ_CP slider to the best-matching value there.
-          </p>
-          <div class="controls-strip">
-            <label>E (GeV) <span id="val-etau-energy" class="val"></span>
-              <input type="range" id="etau-energy" min="0.3" max="5.0" step="0.05" value="1.9" />
-            </label>
-            <label>Tolerance (%) <span id="val-etau-tol" class="val"></span>
-              <input type="range" id="etau-tol" min="1" max="30" step="1" value="10" />
-            </label>
-            <label>Average
-              <select id="etau-average">
-                <option value="off">Off</option>
-                <option value="rate">Rate</option>
-                <option value="spectrum">Spectrum</option>
-              </select>
-            </label>
-            <label>σ (GeV) <span id="val-etau-sigma" class="val"></span>
-              <input type="range" id="etau-sigma" min="0.05" max="1.2" step="0.05" value="0.38" />
-            </label>
-            <label>Grid
-              <select id="etau-res">
-                <option value="coarse">Fast</option>
-                <option value="fine">High-res</option>
-              </select>
-            </label>
-            <button type="button" id="etau-nova" class="btn btn-primary">NOvA SO Point</button>
-          </div>
-          <canvas id="canvas-etau-profile" class="plot" height="330"></canvas>
-          <div class="controls-strip single">
-            <label>Fixed NSI δ_CP (rad) <span id="val-etau-dcp" class="val"></span>
-              <input type="range" id="etau-dcp" min="-3.1416" max="3.1416" step="0.02" value="0" />
-            </label>
-            <span id="etau-click-info" class="tab-note"></span>
-          </div>
-          <canvas id="canvas-etau-curves" class="plot" height="310"></canvas>
-        </section>
-
-        <section id="tab-grid" class="tab-panel">
-          <div id="grid-wrap" class="grid-3x3"></div>
-        </section>
-      </main>
+<!-- Two flavors -->
+<section id="two-flavors" class="page" hidden>
+  <div class="head"><h1>Two flavors</h1>
+    <p data-lv="1">Start with the simplest case. A neutrino is a blend of two waves that drift out of step. When they are fully out of step, it has the best chance of showing up as the other flavor.</p>
+    <p data-lv="2">Two flavors, two mass states, one angle and one mass splitting. This one formula already describes most of what NOvA, T2K and Daya Bay see.</p>
+    <p data-lv="3">The two-flavor limit, with matter. Turn up the density to watch the effective angle and splitting move through the MSW resonance.</p>
+    <p data-lv="4">The two-flavor limit as a toy analysis: matter, a Poisson likelihood and a live Δχ² surface, with the degeneracies you would expect.</p>
+  </div>
+  <div class="lab">
+    <div class="side" id="two-ctl"></div>
+    <div>
+      <div class="eq" id="two-eq"></div>
+      <div class="seg" id="two-axis" role="group" aria-label="Horizontal axis"><button data-v="1">Against distance</button><button data-v="0">Against energy</button></div>
+      <canvas id="two-plot" class="tall" role="img" aria-label="Two-flavor survival and appearance probability"></canvas>
+      <div class="pair">
+        <canvas id="two-clock" class="mid" role="img" aria-label="Two waves and their phase difference"></canvas>
+        <div class="note" id="two-note"></div>
+      </div>
     </div>
+  </div>
+  <h2>Now measure it</h2>
+  <p class="wide">Here is a made-up experiment, 810 km from the source. Its neutrinos obey a secret mixing and mass splitting. Move the two sliders until the curve goes through the points.</p>
+  <div class="lab">
+    <div class="side" id="fit-ctl"></div>
+    <div>
+      <canvas id="fit-plot" class="tall" role="img" aria-label="Simulated event counts and your prediction"></canvas>
+      <div data-lv="3+">
+        <h3>Δχ² over both parameters</h3>
+        <canvas id="fit-map" class="tall" role="img" aria-label="Delta chi squared map of mixing and splitting"></canvas>
+        <p class="small">Solid contour 68%, dashed 90% (Δχ² = 2.30 and 4.61, assuming Wilks' theorem). Near maximal mixing that assumption fails, which is why experiments use Feldman–Cousins. Click to jump there.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <script type="module" src="./app.js"></script>
-  </body>
+<!-- Three flavors -->
+<section id="three-flavors" class="page" hidden>
+  <div class="head"><h1>Three flavors</h1>
+    <p data-lv="1">Pick a real experiment and change the rules of nature. The vermillion curve with squares is the muon neutrinos that survive. The blue curve with circles is the few that turn into electron neutrinos. Dashed curves are antineutrinos.</p>
+    <p data-lv="2">The full three-flavor calculation with matter effects. Compare neutrinos with antineutrinos, then flip the mass ordering.</p>
+    <p data-lv="3">Exact three-flavor propagation in constant density. Overlay the PDG approximations, propagate the fit uncertainties, and look for the ordering–δ<sub>CP</sub> degeneracy.</p>
+    <p data-lv="4">Exact three-flavor propagation with any published parameter set, baseline, density and energy resolution. Copy the settings out as Python when you are done.</p>
+  </div>
+  <div class="lab">
+    <div class="side" id="ex-ctl"></div>
+    <div>
+      <div class="bar">
+        <div class="seg" id="ex-view" role="group" aria-label="View"><button data-v="spec">Spectrum</button><button data-v="map">Distance and energy</button><button data-v="bi">ν against ν̄</button><button data-v="grid" data-lv="2+">All nine</button></div>
+        <span class="speed" id="ex-speed"></span>
+      </div>
+      <div id="ex-stage"></div>
+      <div id="ex-add" class="adds" data-lv="2+"></div>
+      <p id="ex-note" class="note"></p>
+      <div class="acts"><button class="btn" id="ex-reset">Reset to best fit</button><button class="btn" id="ex-csv" data-lv="2+">Copy as CSV</button><button class="btn" id="ex-py" data-lv="3+">Copy as Python</button><button class="btn" id="ex-link">Copy link</button><span id="ex-said" aria-live="polite"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Formulas -->
+<section id="formulas" class="page" hidden>
+  <div class="head"><h1>The formulas, one idea at a time</h1>
+    <p data-lv="1-2">Each step adds one idea to the last. Read the sentence, move the slider, then look at the symbols.</p>
+    <p data-lv="3-4">From the mixing matrix to matter effects, NSI and 3+1. Every approximation is plotted against the exact calculation. Equation numbers are from the PDG 2026 review unless noted.</p>
+  </div>
+  <nav class="steps" id="f-steps" aria-label="Steps"></nav>
+  <div id="f-body"></div>
+</section>
+
+<!-- NSI -->
+<section id="nsi" class="page" hidden>
+  <div class="head"><h1>New interactions</h1>
+    <p data-lv="1">What if neutrinos feel matter in a way nobody has discovered yet? Add a small extra force and see how far the curves move from the standard ones, drawn in dotted gray.</p>
+    <p data-lv="2">Non-standard interactions (NSI) add terms to the matter potential. Each ε is measured relative to the ordinary weak interaction with electrons. Dotted gray is the standard best fit; the sliders move the solid curves.</p>
+    <p data-lv="3-4">Vector NC-like NSI, with ε normalized to the electron density as in the NOvA analysis (arXiv:2403.07266). Some papers normalize to up or down quarks, which differs by about a factor of 3 in Earth matter. Dotted gray is the standard best fit and stays put; every slider, including δ<sub>CP</sub>, moves the NSI hypothesis.</p>
+  </div>
+  <div class="lab">
+    <div class="side" id="nsi-ctl"></div>
+    <div>
+      <div class="pair even"><canvas id="nsi-nu" class="mid" role="img" aria-label="Neutrino appearance with NSI"></canvas><canvas id="nsi-nb" class="mid" role="img" aria-label="Antineutrino appearance with NSI"></canvas></div>
+      <canvas id="nsi-dis" class="mid" role="img" aria-label="Muon neutrino survival with NSI"></canvas>
+      <p id="nsi-note" class="note"></p>
+      <div data-lv="2+">
+        <h3>Where NSI can hide</h3>
+        <div class="bar"><div class="seg" id="nsi-which" role="group" aria-label="Coupling"><button data-v="1">ε<sub>eτ</sub></button><button data-v="0">ε<sub>eμ</sub></button></div><span class="speed" id="nsi-speed"></span></div>
+        <canvas id="nsi-map" class="big" role="img" aria-label="Map of NSI values that mimic standard oscillations"></canvas>
+        <p class="small">Inside the solid outline, NSI stays within 5% of standard oscillations in both beam modes at the beam's peak energy, once δ<sub>CP</sub> is free to adjust. Click a cell to load it above. For NOvA, the triangle is the degenerate point in arXiv:2403.07266, |ε<sub>eτ</sub>| = 1.8 at 3π/2. That paper used an earlier best fit, so the island moves a little with the fit you choose.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sterile -->
+<section id="sterile" class="page" hidden>
+  <div class="head"><h1>Sterile neutrinos</h1>
+    <p data-lv="1">A sterile neutrino would be a fourth kind that feels no force except gravity. You could never catch one, but you would notice other neutrinos going missing.</p>
+    <p data-lv="2">Add a fourth mass state. A large splitting makes fast oscillations that can already appear in a detector 1 km from the source.</p>
+    <p data-lv="3-4">The 3+1 model with U = R₃₄R₂₄R₁₄R₂₃R₁₃R₁₂ and the neutral-current potential on the sterile state. The near and far detectors are shown together because neither is free of oscillation.</p>
+  </div>
+  <div class="lab">
+    <div class="side" id="st-ctl"></div>
+    <div>
+      <div class="pair even"><canvas id="st-nd" class="mid" role="img" aria-label="Near detector muon neutrino survival"></canvas><canvas id="st-fd" class="mid" role="img" aria-label="Far detector muon neutrino survival"></canvas></div>
+      <canvas id="st-nc" class="mid" role="img" aria-label="Active fraction seen by neutral currents"></canvas>
+      <p id="st-note" class="note"></p>
+      <h3>From the near detector to the far detector</h3>
+      <canvas id="st-le" class="tall" role="img" aria-label="Survival against distance at fixed energy"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- Measurements -->
+<section id="measurements" class="page" hidden>
+  <div class="head"><h1>What has been measured</h1>
+    <p data-lv="1">These are the real numbers physicists have worked out, with bars for how sure they are. Shorter bars are better measurements.</p>
+    <p data-lv="2-4">Best fits and 1σ intervals from NuFIT, the Valencia group, JUNO, NOvA and the NOvA–T2K joint fit. Choose a global fit to load it into the other tabs.</p>
+  </div>
+  <div class="seg" id="ms-ord" role="group" aria-label="Mass ordering"><button data-v="NO">Normal ordering</button><button data-v="IO">Inverted ordering</button></div>
+  <div class="forest" id="ms-forest"></div>
+  <p class="note" id="ms-note"></p>
+  <h2>Sources</h2>
+  <div id="ms-src" class="src"></div>
+</section>
+
+<!-- Checks -->
+<section id="checks" class="page" hidden>
+  <div class="head"><h1>Does it get the right answer?</h1>
+    <p>These checks run in your browser, on the same code that draws the plots. Each one compares the calculation with something that must be true, or with a number published by someone else.</p>
+  </div>
+  <div class="acts"><button class="btn solid" id="ck-run">Run the checks</button><span id="ck-sum" aria-live="polite"></span></div>
+  <div id="ck-list" class="checks"></div>
+  <h2>Checked against other codes</h2>
+  <div class="checks" id="ck-ext"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>nuosclab by Gavin S. Davies, MIT license. Probabilities only: no flux, cross section or detector model, so nothing here is an experiment's sensitivity.</p>
+  <p><a href="https://github.com/gavinsdavies/nuosclab">Source code</a> <a id="classic" href="./classic/">Classic app</a> <a id="panel" href="./panel/">Python app</a></p>
+</footer>
+<noscript><p class="page">This page calculates everything in your browser, so it needs JavaScript.</p></noscript>
+<script type="module" src="./app.js"></script>
+</body>
 </html>
