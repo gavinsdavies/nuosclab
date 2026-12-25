@@ -4,7 +4,7 @@ Units: L in km, E in GeV, masses in eV², densities in g/cm³.
 All constants from PDG 2024 via OscLib/Constants.h.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -35,7 +35,9 @@ class PMNSParams:
     """Standard 3-flavour PMNS parameters.
 
     Mixing angles in radians, mass-squared differences in eV².
-    PDG-2024 normal-ordering best-fit values as defaults.
+    Angles and splittings default to NuFIT 5.1 normal ordering without SK-atm
+    (arXiv:2111.03086, Table 2); ``delta_cp`` is the project's historical choice,
+    not that fit's 194°. Use ``nuosclab.parameters`` for current global fits.
     """
     th12:    float = np.radians(33.44)
     th13:    float = np.radians(8.57)
@@ -44,16 +46,42 @@ class PMNSParams:
     dm31:    float = 2.515e-3   # Δm²₃₁  eV²  (NH)
     delta_cp: float = -1.601    # δ_CP  radians
 
+    @property
+    def dm32(self) -> float:
+        """Δm²₃₂ in eV²: positive for normal ordering, negative for inverted."""
+        return self.dm31 - self.dm21
+
+    def with_ordering(self, ordering: str) -> "PMNSParams":
+        """Return a copy with the sign of Δm²₃₂ set by "NO" or "IO", keeping |Δm²₃₂|."""
+        if ordering not in ("NO", "IO"):
+            raise ValueError(f"ordering must be 'NO' or 'IO', got {ordering!r}")
+        sign = 1.0 if ordering == "NO" else -1.0
+        return replace(self, dm31=sign * abs(self.dm32) + self.dm21)
+
 
 @dataclass
 class NSIParams:
-    """Off-diagonal NSI ε parameters (v1: diagonals fixed to zero)."""
+    """NSI ε parameters, normalised to the electron density (as in arXiv:2403.07266).
+
+    Oscillations depend only on differences of the diagonal terms.
+    """
     eps_emu:    float = 0.0   # |ε_eμ|
     eps_etau:   float = 0.0   # |ε_eτ|
     eps_mutau:  float = 0.0   # |ε_μτ|
     delta_emu:   float = 0.0  # phase δ_eμ  (radians)
     delta_etau:  float = 0.0  # phase δ_eτ
     delta_mutau: float = 0.0  # phase δ_μτ
+    eps_ee:     float = 0.0   # ε_ee (real)
+    eps_mumu:   float = 0.0   # ε_μμ (real)
+    eps_tautau: float = 0.0   # ε_ττ (real)
+
+    @property
+    def is_zero(self) -> bool:
+        """True when every coupling vanishes (phases are irrelevant)."""
+        return not any((
+            self.eps_emu, self.eps_etau, self.eps_mutau,
+            self.eps_ee, self.eps_mumu, self.eps_tautau,
+        ))
 
 
 # ── PMNS matrix ───────────────────────────────────────────────────────────────
@@ -95,15 +123,15 @@ def _nsi_potential(rho: float, nsi: NSIParams, antineutrino: bool) -> np.ndarray
     if antineutrino:
         # Upper-triangle off-diagonals: use conj(epsilon); overall sign −1
         V = -V0 * np.array([
-            [1.0,                np.conj(e_emu),  np.conj(e_etau)  ],
-            [e_emu,              0.0,             np.conj(e_mutau) ],
-            [e_etau,             e_mutau,         0.0              ],
+            [1.0 + nsi.eps_ee,   np.conj(e_emu),  np.conj(e_etau)  ],
+            [e_emu,              nsi.eps_mumu,    np.conj(e_mutau) ],
+            [e_etau,             e_mutau,         nsi.eps_tautau   ],
         ], dtype=complex)
     else:
         V = +V0 * np.array([
-            [1.0,                e_emu,           e_etau           ],
-            [np.conj(e_emu),     0.0,             e_mutau          ],
-            [np.conj(e_etau),    np.conj(e_mutau), 0.0             ],
+            [1.0 + nsi.eps_ee,   e_emu,           e_etau           ],
+            [np.conj(e_emu),     nsi.eps_mumu,    e_mutau          ],
+            [np.conj(e_etau),    np.conj(e_mutau), nsi.eps_tautau  ],
         ], dtype=complex)
 
     return V
@@ -157,7 +185,7 @@ def oscillation_probabilities(
     L_km      : baseline in km
     rho_gcc   : matter density in g/cm³
     pmns      : PMNS mixing parameters
-    nsi       : NSI epsilon parameters (off-diagonal only in v1)
+    nsi       : NSI epsilon parameters, diagonal and off-diagonal
     antineutrino : if True, compute antineutrino probabilities
 
     Returns
@@ -171,6 +199,8 @@ def oscillation_probabilities(
         raise ValueError("E_GeV values must be finite and strictly positive.")
     if L_km < 0.0 or not np.isfinite(L_km):
         raise ValueError("L_km must be finite and non-negative.")
+    if rho_gcc < 0.0 or not np.isfinite(rho_gcc):
+        raise ValueError("rho_gcc must be finite and non-negative.")
     H = _build_hamiltonian(E_GeV, rho_gcc, pmns, nsi, antineutrino)  # (N,3,3)
     return _propagate(H, L_km)
 

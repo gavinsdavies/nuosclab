@@ -27,7 +27,7 @@ plot = [
     "bokeh>=3.9",
 ]
 app = [
-    "panel>=1.8",
+    "panel>=1.8,<2",
 ]
 notebook = [
     "matplotlib>=3.8",
@@ -38,7 +38,7 @@ notebook = [
 ]
 dev = [
     "bokeh>=3.9",
-    "panel>=1.8",
+    "panel>=1.8,<2",
     "pytest>=8",
     "ruff>=0.4",
 ]
@@ -46,6 +46,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["nuosclab*"]
+
+[tool.setuptools.package-data]
+nuosclab = ["parameters.json"]
 
 [tool.ruff]
 line-length = 88

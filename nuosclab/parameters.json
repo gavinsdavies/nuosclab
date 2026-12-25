@@ -1,0 +1,45 @@
+[
+  {"key": "valencia26", "name": "Valencia 2026", "year": 2026, "kind": "global fit",
+   "source": "Global fit in the JUNO era, Table 1", "url": "https://arxiv.org/abs/2612.18488",
+   "note": "Preprint, December 2026. Includes JUNO. Prefers normal ordering with Δχ² = 14.1.",
+   "orderings": {
+    "NO": {"s12": [0.3033, 0.0057, 0.0056], "s13": [0.02212, 0.00054, 0.00055], "s23": [0.546, 0.017, 0.024], "dcp": [194, 22, 20], "dm21": [7.42, 0.07, 0.07], "dm3l": [2.506, 0.016, 0.014]},
+    "IO": {"s12": [0.3033, 0.0057, 0.0056], "s13": [0.02231, 0.00048, 0.0006], "s23": [0.557, 0.012, 0.017], "dcp": [277, 21, 23], "dm21": [7.42, 0.07, 0.07], "dm3l": [-2.5142, 0.016, 0.017]}}},
+  {"key": "juno26", "name": "JUNO 207 days", "year": 2026, "kind": "measurement",
+   "source": "JUNO, 207.2 live days", "url": "https://arxiv.org/abs/2609.37895",
+   "note": "Reactor antineutrinos over 52.5 km. Preprint, September 2026.",
+   "orderings": {
+    "NO": {"s12": [0.3036, 0.0064, 0.0064], "dm21": [7.388, 0.078, 0.078], "dm3l": [2.509, 0.027, 0.025]},
+    "IO": {"s12": [0.3036, 0.0064, 0.0064], "dm21": [7.388, 0.078, 0.078], "dm3l": [-2.5559, 0.025, 0.026]}}},
+  {"key": "nufit61", "name": "NuFIT 6.1", "year": 2025, "kind": "global fit",
+   "source": "NuFIT 6.1 (November 2025), IC24 with SK-atm", "url": "http://www.nu-fit.org",
+   "note": "First NuFIT release with JUNO. Normal ordering only here; values taken from papers that quote the table.",
+   "orderings": {
+    "NO": {"s12": [0.3088, 0.0067, 0.0066], "s13": [0.02248, 0.00055, 0.00059], "s23": [0.47, 0.017, 0.014], "dcp": [212, 26, 36], "dm21": [7.537, 0.094, 0.1], "dm3l": [2.511, 0.021, 0.021]}}},
+  {"key": "juno25", "name": "JUNO first result", "year": 2025, "kind": "measurement",
+   "source": "Nature 654, 343 (2026), 59.1 days", "url": "https://www.nature.com/articles/s41586-026-10538-z",
+   "note": "First simultaneous high-precision measurement of θ₁₂ and Δm²₂₁.",
+   "orderings": {"NO": {"s12": [0.3092, 0.0087, 0.0087], "dm21": [7.5, 0.12, 0.12]}}},
+  {"key": "nufit60", "name": "NuFIT 6.0", "year": 2024, "kind": "global fit",
+   "source": "JHEP 12 (2024) 216, IC24 with SK-atm; tabulated in PDG 2026", "url": "https://arxiv.org/abs/2410.05380",
+   "note": "Peer reviewed, both orderings, and one of the three fits in the PDG 2026 review. The default in the web app.",
+   "orderings": {
+    "NO": {"s12": [0.308, 0.012, 0.011], "s13": [0.02215, 0.00056, 0.00058], "s23": [0.47, 0.017, 0.013], "dcp": [212, 26, 41], "dm21": [7.49, 0.19, 0.19], "dm3l": [2.513, 0.021, 0.019]},
+    "IO": {"s12": [0.308, 0.012, 0.011], "s13": [0.02231, 0.00056, 0.00056], "s23": [0.55, 0.012, 0.015], "dcp": [274, 22, 25], "dm21": [7.49, 0.19, 0.19], "dm3l": [-2.484, 0.02, 0.02]}}},
+  {"key": "nova25", "name": "NOvA ten years", "year": 2025, "kind": "measurement",
+   "source": "PRL 136 (2026), arXiv:2509.04361", "url": "https://arxiv.org/abs/2509.04361",
+   "note": "Most precise single-experiment Δm²₃₂. Converted to Δm²₃₁ with Δm²₂₁ = 7.5 × 10⁻⁵ eV² for normal ordering.",
+   "orderings": {
+    "NO": {"s23": [0.55, 0.02, 0.06], "dm3l": [2.506, 0.036, 0.034]},
+    "IO": {"dm3l": [-2.479, 0.036, 0.036]}}},
+  {"key": "novat2k25", "name": "NOvA + T2K", "year": 2025, "kind": "measurement",
+   "source": "Nature 646, 818 (2025)", "url": "https://www.nature.com/articles/s41586-025-09599-3",
+   "note": "Joint fit. Converted to Δm²₃₁ with Δm²₂₁ = 7.5 × 10⁻⁵ eV² for normal ordering.",
+   "orderings": {"NO": {"dm3l": [2.505, 0.04, 0.03]}, "IO": {"dm3l": [-2.48, 0.03, 0.04]}}},
+  {"key": "nufit51", "name": "NuFIT 5.1", "year": 2021, "kind": "global fit",
+   "source": "arXiv:2111.03086, Table 2, without SK-atm", "url": "https://arxiv.org/abs/2111.03086",
+   "note": "The source of nuosclab's original angles and splittings.",
+   "orderings": {
+    "NO": {"s12": [0.304, 0.013, 0.012], "s13": [0.0222, 0.00068, 0.00062], "s23": [0.573, 0.018, 0.023], "dcp": [194, 52, 25], "dm21": [7.42, 0.21, 0.2], "dm3l": [2.515, 0.028, 0.028]},
+    "IO": {"s12": [0.304, 0.012, 0.012], "s13": [0.02238, 0.00064, 0.00062], "s23": [0.578, 0.017, 0.021], "dcp": [287, 27, 32], "dm21": [7.42, 0.21, 0.2], "dm3l": [-2.498, 0.028, 0.029]}}}
+]

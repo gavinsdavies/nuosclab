@@ -19,6 +19,7 @@ from .engines import (
     OscillationEngine,
     get_engine,
 )
+from .parameters import ParameterSet, parameter_sets, published
 from .physics import NSIParams, PMNSParams, oscillation_probabilities, pmns_matrix
 from .presets import DUNE, NOVA, PRESETS, T2K, ExperimentPreset
 from .themes import (
@@ -36,6 +37,7 @@ except PackageNotFoundError:  # pragma: no cover - source checkout without insta
 __all__ = [
     "__version__",
     "PMNSParams", "NSIParams", "oscillation_probabilities", "pmns_matrix",
+    "ParameterSet", "parameter_sets", "published",
     "NOVA", "DUNE", "T2K", "PRESETS", "ExperimentPreset",
     "ExplorerConfig", "ExplorerCurves", "compute_curves",
     "EtauDegeneracyConfig", "EtauDegeneracyMap", "EtauProfileMap",

@@ -72,7 +72,7 @@ class NumpyReferenceEngine:
             name="numpy_ref",
             display_name="NumPy reference",
             capabilities=EngineCapabilities(nsi=True),
-            precision_note="Vectorized three-flavour PMNS + off-diagonal NSI.",
+            precision_note="Vectorized three-flavour PMNS + NSI.",
         )
     )
 
@@ -122,7 +122,7 @@ class NuFastEngine:
         nsi: NSIParams,
         antineutrino: bool = False,
     ) -> np.ndarray:
-        if nsi.eps_emu or nsi.eps_etau or nsi.eps_mutau:
+        if not nsi.is_zero:
             raise ValueError(
                 "The nufast engine supports standard PMNS only; "
                 "use numpy_ref or nuprobe for nonzero NSI parameters."
@@ -196,9 +196,10 @@ class NuprobeEngine:
         nu_system.set_theta(2, 3, pmns.th23)
         nu_system.set_theta(1, 3, pmns.th13)
         nu_system.set_delta(1, 3, pmns.delta_cp)
-        nu_system.set_mass(1, 0.0)
-        nu_system.set_mass(2, np.sqrt(pmns.dm21))
-        nu_system.set_mass(3, np.sqrt(pmns.dm31))
+        # Only splittings matter, so put the lightest state at zero in either ordering
+        m2 = np.array([0.0, pmns.dm21, pmns.dm31])
+        for i, mass in enumerate(np.sqrt(m2 - m2.min()), start=1):
+            nu_system.set_mass(i, mass)
 
         mixing = create_U_PMNS(nu_system.theta, nu_system.delta)
         nsi_matrix = _nuprobe_nsi_matrix(nsi)
@@ -230,7 +231,7 @@ class NuprobeEngine:
 
 
 def _nuprobe_nsi_matrix(nsi: NSIParams) -> np.ndarray:
-    matrix = np.zeros((3, 3), dtype=complex)
+    matrix = np.diag([nsi.eps_ee, nsi.eps_mumu, nsi.eps_tautau]).astype(complex)
     entries = (
         (0, 1, nsi.eps_emu, nsi.delta_emu),
         (0, 2, nsi.eps_etau, nsi.delta_etau),

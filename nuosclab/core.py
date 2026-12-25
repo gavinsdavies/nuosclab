@@ -16,7 +16,7 @@ from .presets import PRESETS, ExperimentPreset
 class ExplorerConfig:
     """Complete input state for one explorer calculation."""
 
-    experiment: str = "NOvA"
+    experiment: str | ExperimentPreset = "NOvA"
     pmns: PMNSParams = field(default_factory=PMNSParams)
     nsi: NSIParams = field(default_factory=NSIParams)
     engine: str = "numpy_ref"
@@ -45,7 +45,7 @@ class ExplorerCurves:
         """Return JSON-friendly lists and scalar metadata for web frontends."""
         return {
             "config": {
-                "experiment": self.config.experiment,
+                "experiment": self.preset.name,
                 "engine": self.config.engine,
                 "antineutrino": self.config.antineutrino,
                 "n_points": self.config.n_points,
@@ -69,17 +69,21 @@ class ExplorerCurves:
 def compute_curves(config: ExplorerConfig) -> ExplorerCurves:
     """Compute live, standard, and nominal curves for an explorer state.
 
+    ``config.experiment`` is a preset name or any :class:`ExperimentPreset`.
     ``live`` uses the PMNS and NSI values in ``config``.
     ``standard`` uses the configured PMNS values with NSI set to zero.
     ``nominal`` uses default PMNS values with NSI set to zero.
     """
-    if config.experiment not in PRESETS:
+    if isinstance(config.experiment, ExperimentPreset):
+        preset = config.experiment
+    elif config.experiment in PRESETS:
+        preset = PRESETS[config.experiment]
+    else:
         known = ", ".join(PRESETS)
         raise ValueError(f"Unknown experiment {config.experiment!r}; expected one of: {known}")
     if config.n_points < 2:
         raise ValueError("n_points must be at least 2")
 
-    preset = PRESETS[config.experiment]
     energy_gev = np.linspace(*preset.E_range, config.n_points)
     engine = get_engine(config.engine)
 
