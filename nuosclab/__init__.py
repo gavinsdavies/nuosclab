@@ -22,6 +22,7 @@ from .engines import (
 from .parameters import ParameterSet, parameter_sets, published
 from .physics import NSIParams, PMNSParams, oscillation_probabilities, pmns_matrix
 from .presets import DUNE, NOVA, PRESETS, T2K, ExperimentPreset
+from .rust_engine import RustEngine, SterileParams
 from .themes import (
     THEME_REGISTRY,
     AppTheme,
@@ -44,6 +45,6 @@ __all__ = [
     "compute_etau_degeneracy", "compute_etau_profile",
     "ENGINE_REGISTRY", "EngineCapabilities", "EngineMetadata", "EngineRegistry",
     "NuFastEngine", "NuprobeEngine", "NumpyReferenceEngine", "OscillationEngine",
-    "get_engine",
+    "get_engine", "RustEngine", "SterileParams",
     "AppTheme", "THEME_REGISTRY", "get_theme", "list_themes",
 ]

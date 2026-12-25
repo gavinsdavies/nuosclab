@@ -10,6 +10,7 @@ import numpy as np
 
 from .nufast import probability_matter_lbl
 from .physics import _Y_E, NSIParams, PMNSParams, oscillation_probabilities
+from .rust_engine import RustEngine
 
 
 @dataclass(frozen=True)
@@ -269,7 +270,7 @@ class EngineRegistry:
 
 
 ENGINE_REGISTRY = EngineRegistry(
-    (NumpyReferenceEngine(), NuFastEngine(), NuprobeEngine())
+    (NumpyReferenceEngine(), NuFastEngine(), RustEngine(), NuprobeEngine())
 )
 
 

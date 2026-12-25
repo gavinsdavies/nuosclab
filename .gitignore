@@ -16,3 +16,4 @@ bokeh-preview.html
 .DS_Store
 _site/
 uv.lock
+rust/target/
