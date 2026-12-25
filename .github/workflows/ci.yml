@@ -39,6 +39,9 @@ jobs:
       - name: Install package
         run: python -m pip install -e ".[dev]"
 
+      - name: Build the Rust core
+        run: cargo build --release --manifest-path rust/Cargo.toml
+
       - name: Lint
         run: python -m ruff check .
 
@@ -74,3 +77,53 @@ jobs:
         run: |
           node --version
           python tools/verify_web_poc.py
+
+  rust:
+    name: Rust core and web app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Add tools
+        run: |
+          rustup target add wasm32-unknown-unknown
+          rustup component add clippy
+
+      - name: Lint
+        run: cargo clippy --release --all-targets --manifest-path rust/Cargo.toml -- -D warnings
+
+      - name: Physics tests
+        run: cargo test --release --manifest-path rust/Cargo.toml
+
+      - name: Self-checks on the committed web build
+        run: node tools/check_web.mjs
+
+      - name: Self-checks on a fresh web build
+        run: |
+          tools/build_web.sh
+          git diff --exit-code web/parameters.js web/reference.js
+          node tools/check_web.mjs
+
+  nuprobe:
+    name: Independent cross-check (nuprobe)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install -e ".[dev]"
+          git clone --depth 1 https://github.com/shengfong/nuprobe /tmp/nuprobe
+          cargo build --release --manifest-path rust/Cargo.toml
+
+      - name: Compare engines
+        env:
+          PYTHONPATH: /tmp/nuprobe
+        run: python -m pytest tests/test_nuprobe_adapter.py tests/test_physics_identities.py tests/test_rust_engine.py -q -rs

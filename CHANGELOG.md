@@ -4,6 +4,17 @@
 
 ### Added
 
+- Explorer web app with eight tabs (start, two flavors, three flavors, formulas, new
+  interactions, sterile, measurements, checks) and four levels, high school to postdoc.
+  Okabe-Ito colors with marker shapes, fill textures and live alt text, so color is never the
+  only cue.
+- Dependency-free Rust core (`rust/`), compiled to WebAssembly for the explorer and available to
+  Python as the optional `rust` engine with a batched API: 2, 3 and 3+1 flavours, full NSI.
+- Diagonal NSI couplings, `PMNSParams.with_ordering`, `PMNSParams.dm32`, custom experiments in
+  `compute_curves`, and sourced parameter sets (`published`, `parameter_sets`).
+- 600 committed OscLib reference points, a ROOT-free driver to regenerate them, and new
+  identity, limit and published-value tests in Rust, Python and the browser.
+
 - Built-in theme registry (`nuosclab.themes`) with four accessible themes:
   `light`, `dracula`, `paper`, and `high_contrast`. Both standalone Bokeh
   renderers and the Panel app support theme switching.
@@ -34,6 +45,12 @@
 
 ### Fixed
 
+- The `nuprobe` engine returned NaN for every inverted-ordering probability.
+- `PMNSParams` defaults were labelled PDG-2024; they are NuFIT 5.1 values.
+- Reject negative or non-finite densities with a clear error.
+- Classic app: the bi-probability ellipse ignored a non-default Δm²₂₁.
+- Invalid escape sequences in the accelerator notebook.
+
 - Update the dotted `E_peak` reference line when switching experiments in the
   Panel app (previously stuck at NOvA's 1.9 GeV).
 - Replace fragile magic `line_width` matching when updating live curve colors
@@ -49,6 +66,9 @@
   local-only oracle CSV convention.
 
 ### Changed
+
+- The previous JS app moved from `web/` to `web/classic/`.
+- Cap `panel<2` until deprecated widget arguments are replaced.
 
 - Drop the unused `scipy` runtime dependency (nothing imports it), which
   also shortens the web app's first load.

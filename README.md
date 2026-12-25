@@ -5,12 +5,14 @@
 Interactive PMNS + NSI neutrino oscillation probability viewer.
 
 **Try it in your browser:**
-- **Fast JS/Canvas app:** <https://gavinsdavies.github.io/nuosclab/> (96 KB, instant load, no Pyodide)
+- **Explorer:** <https://gavinsdavies.github.io/nuosclab/> (Rust/WebAssembly core, for high school to postdoc)
+- **Classic JS app:** <https://gavinsdavies.github.io/nuosclab/classic/>
 - **Python/Panel app (Pyodide):** <https://gavinsdavies.github.io/nuosclab/panel/> (first load takes ~25–30 s while Python starts up)
 
 Drag sliders to see how NSI (Non-Standard Interaction) parameters deform
 P(νμ→νe) and P(νμ→νμ) vs energy, relative to the standard PMNS curve.
-Presets: NOvA (L=810 km, ρ=2.79 g/cm³), DUNE (1300 km), T2K (295 km).
+Python presets: NOvA (L=810 km, ρ=2.79 g/cm³), DUNE (1300 km), T2K (295 km). The explorer uses
+sourced values instead: NOvA 2.74 g/cm³ (arXiv:2403.07266) and DUNE 1284.9 km (arXiv:2002.03005).
 
 **Validation status:** the default `numpy_ref` engine is cross-checked
 against the vendored `nufast` engine (standard PMNS) and, optionally,
@@ -103,12 +105,18 @@ as a PNG.
 GitHub Pages serves both browser frontends side by side, rebuilt and deployed
 by the `Pages` workflow on every push to `main`:
 
-- **Root (`/`):** <https://gavinsdavies.github.io/nuosclab/> — zero-build,
-  pure-JS/Canvas frontend (`web/`, 96 KB, instant load), cross-validated
-  against Python `nuosclab` in CI via `tools/verify_web_poc.py`.
+- **Root (`/`):** <https://gavinsdavies.github.io/nuosclab/>, the explorer (`web/`),
+  running the Rust core in `rust/`. Rebuild the generated files with
+  `tools/build_web.sh`; check them with `node tools/check_web.mjs`.
+- **`/classic/`:** the earlier pure-JS app (`web/classic/`), cross-validated
+  against Python in CI via `tools/verify_web_poc.py`.
 - **`/panel/`:** <https://gavinsdavies.github.io/nuosclab/panel/> — the full
   Panel/Bokeh app running in [Pyodide](https://pyodide.org) via
   `panel convert --to pyodide-worker`.
+
+The explorer follows DUNE's "Accessibility in talks" guidance (DocDB-31519): Okabe-Ito colors, a
+marker shape and fill texture for each flavor, dashes for antineutrinos, off-black on off-white, and
+alt text on every figure that updates with the sliders. Color is never the only cue.
 
 Each UI links directly to the other in its header.
 
@@ -238,6 +246,32 @@ external software is available locally.
   OscLib; `tools/osclib_oracle.cc` can be built on a machine that already has
   OscLib and ROOT available, then used to generate a local-only CSV for tests.
 
+## Rust core
+
+`rust/` holds a dependency-free core used by the explorer and, optionally, by Python:
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml   # enables the "rust" engine
+cargo test  --release --manifest-path rust/Cargo.toml   # physics validation
+```
+
+```python
+import numpy as np
+from nuosclab import SterileParams, published
+from nuosclab.rust_engine import batch, pack
+
+energy = np.linspace(0.5, 5, 100)
+points = [pack(810, 2.74, published("nufit60", o)) for o in ("NO", "IO")]
+p = batch(np.array(points), energy)                 # [point, energy, final, initial]
+s = batch(pack(810, 2.74, published(), sterile=SterileParams(th24=0.2, dm41=1.0)), energy)
+```
+
+## Parameter sets
+
+`nuosclab.published(key, ordering)` returns best-fit values from NuFIT 5.1, 6.0 and 6.1 or
+the Valencia 2026 fit. `nuosclab.parameter_sets()` also lists JUNO, NOvA and NOvA–T2K results,
+each with its source. `PMNSParams()` keeps its original NuFIT 5.1 angles and splittings.
+
 ## Physics
 
 The engine (`nuosclab/physics.py`) mirrors OscLib's `PMNS_NSI.cxx`:
@@ -246,7 +280,7 @@ The engine (`nuosclab/physics.py`) mirrors OscLib's `PMNS_NSI.cxx`:
 2. **Vacuum Hamiltonian** `H_vac = U · diag(0, Δm²₂₁, Δm²₃₁) · U† / (2E)`.
 3. **NSI matter potential** `V = √2 G_F N_e (diag(1,0,0) + ε)` where ε is
    the 3×3 Hermitian NSI matrix parameterized by |ε_eμ|, |ε_eτ|, |ε_μτ|
-   and their phases.
+   and their phases, plus real ε_ee, ε_μμ, ε_ττ.
 4. **Propagator** via `numpy.linalg.eigh` — exact diagonalization, vectorized
    over the energy array.
 5. **Antineutrinos** — H_vac → conj(H_vac), V → −conj(V), matching OscLib.
@@ -254,6 +288,9 @@ The engine (`nuosclab/physics.py`) mirrors OscLib's `PMNS_NSI.cxx`:
 All constants (G_F, N_A, ℏc) are taken from OscLib/Constants.h (PDG 2024).
 
 ## Validation
+
+`tests/data/osclib_nsi_reference.csv` holds 600 reference points from OscLib's `PMNS_NSI`
+class, checked in CI to 10⁻¹². `tools/osclib_nsi_driver.cc` regenerates them and needs no ROOT.
 
 `tools/osclib_oracle.cc` is a standalone C++ program that links against the
 real OscLib `OscCalcPMNS_NSI` and prints reference probabilities to CSV.
