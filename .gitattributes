@@ -1,0 +1,3 @@
+web/nuosc-wasm.js binary
+web/fonts/*.woff2 binary
+tests/data/*.csv -diff
