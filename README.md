@@ -5,7 +5,8 @@
 Interactive PMNS + NSI neutrino oscillation probability viewer.
 
 **Try it in your browser:**
-- **Explorer:** <https://gavinsdavies.github.io/nuosclab/> (Rust/WebAssembly core, for high school to postdoc)
+- **Explorer:** <https://gavinsdavies.github.io/nuosclab/> (the front page: Rust/WebAssembly core, light and dark
+  modes, for high school to postdoc)
 - **Classic JS app:** <https://gavinsdavies.github.io/nuosclab/classic/>
 - **Python/Panel app (Pyodide):** <https://gavinsdavies.github.io/nuosclab/panel/> (first load takes ~25–30 s while Python starts up)
 

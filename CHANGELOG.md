@@ -4,10 +4,11 @@
 
 ### Added
 
-- Explorer web app with eight tabs (start, two flavors, three flavors, formulas, new
-  interactions, sterile, measurements, checks) and four levels, high school to postdoc.
+- Explorer web app with nine tabs (start, two flavors, three flavors, formulas, new
+  interactions, sterile, measurements, checks, cite) and four levels, high school to postdoc.
   Okabe-Ito colors with marker shapes, fill textures and live alt text, so color is never the
-  only cue.
+  only cue. Light and dark modes, with a switch that remembers the choice, and a citation and
+  credits page.
 - Dependency-free Rust core (`rust/`), compiled to WebAssembly for the explorer and available to
   Python as the optional `rust` engine with a batched API: 2, 3 and 3+1 flavours, full NSI.
 - Diagonal NSI couplings, `PMNSParams.with_ordering`, `PMNSParams.dm32`, custom experiments in

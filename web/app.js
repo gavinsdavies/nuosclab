@@ -106,7 +106,7 @@ const QUESTS = [
 const quests = () => { $("quests").innerHTML = QUESTS.map((q, i) => (q[4] <= S.lv && (S.lv > 2 ? q[4] > 1 : true) ? `<li><button data-i="${i}"><b>${q[0]}</b><span>${q[1]}</span></button></li>` : "")).join(""); };
 
 // ---- Navigation and level ----
-const TABS = { start: { draw: river }, "two-flavors": two, "three-flavors": three, formulas, nsi, sterile, measurements, checks };
+const TABS = { start: { draw: river }, "two-flavors": two, "three-flavors": three, formulas, nsi, sterile, measurements, checks, cite: { draw() {} } };
 let page = "start";
 function show() {
   const id = location.hash.slice(1), step = id.startsWith("f-");
@@ -125,6 +125,37 @@ function setLevel(v) {
   for (const b of $("doors").children) b.setAttribute("aria-pressed", +b.dataset.l === v);
   try { localStorage.setItem("nuosclab-level", v); } catch { /* private mode */ }
   quests(); syncAll(); TABS[page].draw();
+}
+
+// ---- Light and dark: follow the device until the reader chooses ----
+const system = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : system.matches; };
+function recolor() {
+  const b = $("theme"), next = isDark() ? "Light" : "Dark";
+  b.lastElementChild.textContent = `${next} mode`;
+  b.setAttribute("aria-label", `Switch to ${next.toLowerCase()} mode`);
+  readColors();
+  TABS[page].draw();
+}
+function themeButton() {
+  $("theme").addEventListener("click", () => {
+    const to = isDark() ? "light" : "dark";
+    try { localStorage.setItem("nuosclab-theme", to); } catch { /* private mode */ }
+    document.documentElement.dataset.theme = to;
+  });
+  system.addEventListener("change", recolor);
+  new MutationObserver(recolor).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+}
+
+// ---- Citation: copy, or select the text where the browser blocks copying ----
+function citeButtons() {
+  $("cite").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    const el = $(b.dataset.copy);
+    try { await navigator.clipboard.writeText(el.textContent.trim()); $("cite-said").textContent = "Copied."; }
+    catch { getSelection().selectAllChildren(el); $("cite-said").textContent = "Selected. Copy it with your keyboard or the browser's menu."; }
+  });
 }
 
 // ---- Sharing: a query string on the public site; the frame on claude.ai has no usable URL ----
@@ -154,9 +185,9 @@ async function boot(d) {
   H.x = 0.623;
   setLevel(S.lv);
   show();
-  const recolor = () => { readColors(); TABS[page].draw(); };
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recolor);
-  new MutationObserver(recolor).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  themeButton();
+  citeButtons();
+  recolor();
   document.fonts?.ready.then(() => TABS[page].draw());
   window.claude?.hot?.snapshot?.(() => ({ s: pick() }));
 }

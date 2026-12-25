@@ -56,6 +56,25 @@ def test_explorer_uses_okabe_ito_with_enough_contrast():
             assert _contrast(token(name)[theme], bg) >= 4.5, (name, theme)
 
 
+def test_citation_page_matches_the_citation_file():
+    page = (ROOT / "web/index.html").read_text(encoding="utf-8")
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    doi = re.search(r'value: "(10\.5281/zenodo\.\d+)"', cff)[1]
+    archived = re.search(r"Archived release of nuosclab v([\d.]+)", cff)[1]
+    author = re.search(r"family-names: (.+)\n\s+given-names: (.+)", cff)
+    cite = page.split('id="cite"', 1)[1].split("</section>", 1)[0]
+    assert set(re.findall(r"10\.5281/zenodo\.\d+", page)) == {doi}
+    assert f"(version {archived})" in cite and f"{{{archived}}}" in cite
+    assert f"{{{author[1]}, {author[2]}}}" in cite
+
+
+def test_every_tab_has_a_page():
+    page = (ROOT / "web/index.html").read_text(encoding="utf-8")
+    nav = page.split('id="tabs"', 1)[1].split("</nav>", 1)[0]
+    for name in re.findall(r'href="#([^"]+)"', nav):
+        assert f'<section id="{name}"' in page, name
+
+
 def test_every_figure_has_alt_text():
     for path in [ROOT / "web/index.html", *(ROOT / "web").glob("tab-*.js")]:
         for tag in re.findall(r"<canvas[^>]*>", path.read_text(encoding="utf-8")):
